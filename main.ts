@@ -50,10 +50,23 @@ function validate(line: string): void {
   if (!lower.includes("agents")) fail("the sentence never names its side");
   if (!lower.includes("2027")) fail("the sentence never names its deadline");
   if (!lower.includes("everyday apps")) fail("the sentence never names its subject");
+
+  // The argument stands on two testing scenes and one consequence; if an
+  // edit ever drops a leg, the line stops answering the question.
+  for (const leg of ["one thumb", "battery", "tunnel", "deleted", "office wi-fi"]) {
+    if (!lower.includes(leg)) fail(`the sentence lost its "${leg}" leg`);
+  }
+  if (!lower.includes("humans")) fail("the sentence lost the human side of the contrast");
+  if (/[\u2018\u2019\u201c\u201d]/.test(line)) fail("the sentence uses curly quotes");
 }
 
 validate(LINE);
 
+const payload = `${LINE}\n`;
+if (Buffer.byteLength(payload, "utf8") !== codePoints(payload)) {
+  fail("the sentence is not plain single-byte text");
+}
+
 const outDir = process.env.MAKEFUN_OUTPUT_DIR ?? "/output";
 mkdirSync(outDir, { recursive: true });
-writeFileSync(join(outDir, "entry.txt"), `${LINE}\n`, "utf8");
+writeFileSync(join(outDir, "entry.txt"), payload, "utf8");
